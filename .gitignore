@@ -1,0 +1,46 @@
+# Python
+__pycache__/
+*.py[cod]
+*.pyo
+*.pyd
+.Python
+*.egg-info/
+dist/
+build/
+.eggs/
+
+# Virtual environments
+.venv/
+venv/
+env/
+
+# Environment files (keep .env.example, ignore actual .env)
+.env
+!.env.example
+
+# Vector DB data (large, regeneratable)
+data/chroma_db*/
+data/faiss_index*/
+
+# Logs
+logs/*.log
+
+# Testing
+.pytest_cache/
+.coverage
+htmlcov/
+
+# VS Code
+.vscode/*.log
+
+# OS
+.DS_Store
+Thumbs.db
+
+# Jupyter
+.ipynb_checkpoints/
+*.ipynb
+
+# Model cache (large, auto-downloaded)
+# Uncomment to also ignore HuggingFace model cache:
+# ~/.cache/huggingface/
