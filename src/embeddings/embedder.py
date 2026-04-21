@@ -31,6 +31,7 @@ class EmbeddingModel:
             logger.info(f"Loading embedding model: {self.model_name} …")
             try:
                 from sentence_transformers import SentenceTransformer
+
                 self._model = SentenceTransformer(self.model_name)
                 logger.info(f"  ✓ Model loaded: {self.model_name}")
             except ImportError:
@@ -39,7 +40,9 @@ class EmbeddingModel:
                     "Run: pip install sentence-transformers"
                 )
 
-    def encode(self, texts: List[str], batch_size: int = 32, show_progress: bool = False) -> np.ndarray:
+    def encode(
+        self, texts: List[str], batch_size: int = 32, show_progress: bool = False
+    ) -> np.ndarray:
         self._load()
         t0 = time.time()
         embeddings = self._model.encode(
@@ -73,7 +76,9 @@ class EmbedderFactory:
     @classmethod
     def get(cls, key: str) -> EmbeddingModel:
         if key not in cls._registry:
-            raise KeyError(f"Embedding model '{key}' not registered. Available: {list(cls._registry)}")
+            raise KeyError(
+                f"Embedding model '{key}' not registered. Available: {list(cls._registry)}"
+            )
         return cls._registry[key]
 
     @classmethod

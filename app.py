@@ -35,7 +35,8 @@ logging.basicConfig(level=logging.INFO, format="%(levelname)s | %(name)s | %(mes
 logger = logging.getLogger("UniRAG")
 
 # ── Custom CSS ────────────────────────────────────────────────
-st.markdown("""
+st.markdown(
+    """
 <style>
 /* ── Global ── */
 @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap');
@@ -453,12 +454,15 @@ html, body, [class*="css"] {
     color: #1e3a5f;
 }
 </style>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 
 # ══════════════════════════════════════════════════════════════
 #  Session State Initialization
 # ══════════════════════════════════════════════════════════════
+
 
 def init_state():
     defaults = {
@@ -476,6 +480,7 @@ def init_state():
         if k not in st.session_state:
             st.session_state[k] = v
 
+
 init_state()
 
 
@@ -483,11 +488,13 @@ init_state()
 #  Pipeline Helpers
 # ══════════════════════════════════════════════════════════════
 
+
 @st.cache_resource(show_spinner=False)
 def load_pipeline(config_hash: str, cfg_dict: dict):
     """Build and return a RAGPipeline (cached by config hash)."""
     try:
         from src.pipeline import RAGPipeline, RAGConfig
+
         cfg = RAGConfig(**cfg_dict)
         pipeline = RAGPipeline(cfg)
         return pipeline
@@ -499,20 +506,20 @@ def load_pipeline(config_hash: str, cfg_dict: dict):
 def get_config_dict(cfg_label: str) -> dict:
     s = st.session_state
     return {
-        "chunk_size":          s.get("chunk_size", 512),
-        "chunk_overlap":       s.get("chunk_overlap", 50),
-        "chunk_strategy":      s.get("chunk_strategy", "sentence"),
-        "embedding_key":       s.get("embedding_key", "minilm"),
-        "vectordb_backend":    s.get("vectordb_backend", "chroma"),
-        "top_k":               s.get("top_k", 5),
-        "similarity_threshold":s.get("sim_threshold", 0.2),
-        "use_mmr":             s.get("use_mmr", False),
-        "llm_provider":        s.get("llm_provider", "groq"),
-        "llm_model":           s.get("llm_model", "llama-3.1-8b-instant"),
-        "llm_api_key":         s.get("groq_api_key", os.getenv("GROQ_API_KEY", "")),
-        "temperature":         s.get("temperature", 0.1),
-        "max_tokens":          s.get("max_tokens", 1024),
-        "config_label":        cfg_label,
+        "chunk_size": s.get("chunk_size", 512),
+        "chunk_overlap": s.get("chunk_overlap", 50),
+        "chunk_strategy": s.get("chunk_strategy", "sentence"),
+        "embedding_key": s.get("embedding_key", "minilm"),
+        "vectordb_backend": s.get("vectordb_backend", "chroma"),
+        "top_k": s.get("top_k", 5),
+        "similarity_threshold": s.get("sim_threshold", 0.2),
+        "use_mmr": s.get("use_mmr", False),
+        "llm_provider": s.get("llm_provider", "groq"),
+        "llm_model": s.get("llm_model", "llama-3.1-8b-instant"),
+        "llm_api_key": s.get("groq_api_key", os.getenv("GROQ_API_KEY", "")),
+        "temperature": s.get("temperature", 0.1),
+        "max_tokens": s.get("max_tokens", 1024),
+        "config_label": cfg_label,
     }
 
 
@@ -523,14 +530,17 @@ def get_config_dict(cfg_label: str) -> dict:
 with st.sidebar:
 
     # ── Logo / Brand header ───────────────────────────────────
-    st.markdown("""
+    st.markdown(
+        """
     <div class="sb-logo">
         <span class="sb-logo-icon">🎓</span>
         <div class="sb-logo-name">Uni<span>RAG</span></div>
         <div class="sb-logo-sub">University Course Assistant</div>
         <div class="sb-version-pill">v1.0 · RAG SYSTEM</div>
     </div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
     # ── API Key ───────────────────────────────────────────────
     with st.expander("🔑  API Configuration", expanded=True):
@@ -542,14 +552,21 @@ with st.sidebar:
             key="groq_api_key",
         )
         if groq_key:
-            st.markdown('<span class="badge-ready">✓ Key configured</span>', unsafe_allow_html=True)
+            st.markdown(
+                '<span class="badge-ready">✓ Key configured</span>',
+                unsafe_allow_html=True,
+            )
         else:
-            st.markdown('<span class="badge-info">⚡ Demo mode (no key)</span>', unsafe_allow_html=True)
+            st.markdown(
+                '<span class="badge-info">⚡ Demo mode (no key)</span>',
+                unsafe_allow_html=True,
+            )
 
     # ── Chunking ──────────────────────────────────────────────
     with st.expander("✂️  Chunking Strategy"):
         st.selectbox(
-            "Strategy", ["sentence", "fixed", "paragraph"],
+            "Strategy",
+            ["sentence", "fixed", "paragraph"],
             key="chunk_strategy",
             help="How documents are split into chunks",
         )
@@ -567,8 +584,8 @@ with st.sidebar:
             "Model",
             options=["minilm", "mpnet", "bge_small"],
             format_func=lambda x: {
-                "minilm":    "MiniLM-L6 (384d, fast)",
-                "mpnet":     "MPNet-Base (768d, accurate)",
+                "minilm": "MiniLM-L6 (384d, fast)",
+                "mpnet": "MPNet-Base (768d, accurate)",
                 "bge_small": "BGE-Small (384d)",
             }[x],
             key="embedding_key",
@@ -576,8 +593,14 @@ with st.sidebar:
 
     # ── Vector DB ─────────────────────────────────────────────
     with st.expander("🗄️  Vector Database"):
-        st.radio("Backend", ["chroma", "faiss"], key="vectordb_backend",
-                 format_func=lambda x: "ChromaDB  (persistent)" if x == "chroma" else "FAISS  (in-memory)")
+        st.radio(
+            "Backend",
+            ["chroma", "faiss"],
+            key="vectordb_backend",
+            format_func=lambda x: (
+                "ChromaDB  (persistent)" if x == "chroma" else "FAISS  (in-memory)"
+            ),
+        )
 
     # ── LLM ──────────────────────────────────────────────────
     with st.expander("🤖  Language Model"):
@@ -588,8 +611,8 @@ with st.sidebar:
                 ["llama-3.1-8b-instant", "gemma2-9b-it", "mixtral-8x7b-32768"],
                 format_func=lambda x: {
                     "llama-3.1-8b-instant": "LLaMA-3.1 8B",
-                    "gemma2-9b-it":         "Gemma-2 9B",
-                    "mixtral-8x7b-32768":   "Mixtral 8x7B",
+                    "gemma2-9b-it": "Gemma-2 9B",
+                    "mixtral-8x7b-32768": "Mixtral 8x7B",
                 }[x],
                 key="llm_model",
             )
@@ -602,13 +625,16 @@ with st.sidebar:
     with st.expander("🔍  Retrieval Settings"):
         st.slider("Top-K Results", 1, 10, 5, key="top_k")
         st.slider("Similarity Threshold", 0.0, 1.0, 0.2, 0.05, key="sim_threshold")
-        st.toggle("MMR Diversity Reranking", key="use_mmr",
-                  help="Maximal Marginal Relevance for diverse results")
+        st.toggle(
+            "MMR Diversity Reranking",
+            key="use_mmr",
+            help="Maximal Marginal Relevance for diverse results",
+        )
 
     # ── System Status ─────────────────────────────────────────
     stats = st.session_state.ingest_stats
-    docs  = stats.get('documents', 0)
-    chunks = stats.get('chunks', 0)
+    docs = stats.get("documents", 0)
+    chunks = stats.get("chunks", 0)
     queries = st.session_state.total_queries
 
     if st.session_state.pipeline_ready:
@@ -616,7 +642,8 @@ with st.sidebar:
     else:
         status_html = '<div class="sb-status-notready">⚠️ &nbsp;Not yet ingested</div>'
 
-    st.markdown(f"""
+    st.markdown(
+        f"""
     <div class="sb-status">
         <div class="sb-status-title">System Status</div>
         {status_html}
@@ -636,7 +663,9 @@ with st.sidebar:
         </div>
     </div>
     <div class="sb-footer">UniRAG · RAG for University Courses</div>
-    """, unsafe_allow_html=True)
+    """,
+        unsafe_allow_html=True,
+    )
 
 
 # ══════════════════════════════════════════════════════════════
@@ -644,21 +673,26 @@ with st.sidebar:
 # ══════════════════════════════════════════════════════════════
 
 # Hero header
-st.markdown("""
+st.markdown(
+    """
 <div class="hero-header">
     <h1>🎓 UniRAG — University Course Assistant</h1>
     <p>Retrieval-Augmented Generation for intelligent university course Q&A</p>
 </div>
-""", unsafe_allow_html=True)
+""",
+    unsafe_allow_html=True,
+)
 
 # Tabs
-tab_chat, tab_ingest, tab_experiments, tab_analytics, tab_about = st.tabs([
-    "💬 Chat",
-    "📥 Ingest Documents",
-    "⚗️ Experiments",
-    "📊 Analytics",
-    "ℹ️ About",
-])
+tab_chat, tab_ingest, tab_experiments, tab_analytics, tab_about = st.tabs(
+    [
+        "💬 Chat",
+        "📥 Ingest Documents",
+        "⚗️ Experiments",
+        "📊 Analytics",
+        "ℹ️ About",
+    ]
+)
 
 
 # ══════════════════════════════════════════════════════════════
@@ -669,7 +703,10 @@ with tab_chat:
     col_chat, col_sources = st.columns([3, 2])
 
     with col_chat:
-        st.markdown('<div class="section-header">💬 Ask Your Course Question</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="section-header">💬 Ask Your Course Question</div>',
+            unsafe_allow_html=True,
+        )
 
         # Chat history display
         chat_html = '<div class="chat-container">'
@@ -690,7 +727,7 @@ with tab_chat:
                 chat_html += f'<div class="chat-assistant">{answer}</div>'
                 meta = f'🤖 {msg.get("model","?")} | ⏱ {msg.get("latency","?")}s | 📄 {msg.get("chunks","?")} chunks'
                 chat_html += f'<div class="chat-meta">{meta}</div>'
-        chat_html += '</div>'
+        chat_html += "</div>"
         st.markdown(chat_html, unsafe_allow_html=True)
 
         # Input area
@@ -725,7 +762,9 @@ with tab_chat:
         # ── Process query ─────────────────────────────────────
         if send_btn and user_input:
             if not st.session_state.pipeline_ready:
-                st.warning("⚠️ Please ingest documents first using the **Ingest Documents** tab.")
+                st.warning(
+                    "⚠️ Please ingest documents first using the **Ingest Documents** tab."
+                )
             else:
                 with st.spinner("🔍 Searching knowledge base…"):
                     try:
@@ -734,29 +773,37 @@ with tab_chat:
 
                         # Store in chat history
                         ts = datetime.now().strftime("%H:%M")
-                        st.session_state.chat_history.append({"role": "user", "content": user_input, "time": ts})
-                        st.session_state.chat_history.append({
-                            "role": "assistant",
-                            "content": result.answer,
-                            "model": result.llm_response.model,
-                            "latency": result.llm_response.latency_s,
-                            "chunks": len(result.retrieved_chunks),
-                            "time": ts,
-                            "result": result,
-                        })
+                        st.session_state.chat_history.append(
+                            {"role": "user", "content": user_input, "time": ts}
+                        )
+                        st.session_state.chat_history.append(
+                            {
+                                "role": "assistant",
+                                "content": result.answer,
+                                "model": result.llm_response.model,
+                                "latency": result.llm_response.latency_s,
+                                "chunks": len(result.retrieved_chunks),
+                                "time": ts,
+                                "result": result,
+                            }
+                        )
 
                         # Log query for analytics
-                        st.session_state.query_log.append({
-                            "question": user_input,
-                            "latency_s": result.total_time_s,
-                            "top_score": result.retrieval_stats.get("top_score", 0),
-                            "chunks": len(result.retrieved_chunks),
-                            "model": result.llm_response.model,
-                            "time": ts,
-                        })
+                        st.session_state.query_log.append(
+                            {
+                                "question": user_input,
+                                "latency_s": result.total_time_s,
+                                "top_score": result.retrieval_stats.get("top_score", 0),
+                                "chunks": len(result.retrieved_chunks),
+                                "model": result.llm_response.model,
+                                "time": ts,
+                            }
+                        )
                         st.session_state.total_queries += 1
                         all_lat = [q["latency_s"] for q in st.session_state.query_log]
-                        st.session_state.avg_latency = round(sum(all_lat) / len(all_lat), 2)
+                        st.session_state.avg_latency = round(
+                            sum(all_lat) / len(all_lat), 2
+                        )
 
                         st.rerun()
                     except Exception as e:
@@ -764,7 +811,10 @@ with tab_chat:
 
     # Sources panel
     with col_sources:
-        st.markdown('<div class="section-header">📄 Retrieved Sources</div>', unsafe_allow_html=True)
+        st.markdown(
+            '<div class="section-header">📄 Retrieved Sources</div>',
+            unsafe_allow_html=True,
+        )
 
         last_result = None
         for msg in reversed(st.session_state.chat_history):
@@ -777,8 +827,13 @@ with tab_chat:
             st.caption(f"Found {len(chunks)} relevant passages")
 
             for r in chunks:
-                score_color = "#28a745" if r.score > 0.6 else "#ffc107" if r.score > 0.4 else "#6c757d"
-                st.markdown(f"""
+                score_color = (
+                    "#28a745"
+                    if r.score > 0.6
+                    else "#ffc107" if r.score > 0.4 else "#6c757d"
+                )
+                st.markdown(
+                    f"""
                 <div class="source-card">
                     <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:4px;">
                         <strong style="font-size:0.82rem; color:#1e3a5f;">📄 {r.source}</strong>
@@ -786,7 +841,9 @@ with tab_chat:
                     </div>
                     <div style="color:#555; font-size:0.8rem; line-height:1.5;">{r.text[:220]}{'…' if len(r.text) > 220 else ''}</div>
                 </div>
-                """, unsafe_allow_html=True)
+                """,
+                    unsafe_allow_html=True,
+                )
 
             # Retrieval stats
             st.markdown("<br>", unsafe_allow_html=True)
@@ -798,12 +855,15 @@ with tab_chat:
             s1.metric("Encode (ms)", int(stats.get("encode_time_s", 0) * 1000))
             s2.metric("Search (ms)", int(stats.get("search_time_s", 0) * 1000))
         else:
-            st.markdown("""
+            st.markdown(
+                """
             <div style='text-align:center; color:#a0aab8; padding:3rem 1rem; border:1px dashed #d0d8e8; border-radius:12px;'>
                 <div style='font-size:2rem;'>📭</div>
                 <div style='margin-top:0.5rem; font-size:0.88rem;'>Sources will appear here after a query</div>
             </div>
-            """, unsafe_allow_html=True)
+            """,
+                unsafe_allow_html=True,
+            )
 
         # Clear chat
         if st.session_state.chat_history:
@@ -818,7 +878,10 @@ with tab_chat:
 # ══════════════════════════════════════════════════════════════
 
 with tab_ingest:
-    st.markdown('<div class="section-header">📥 Document Ingestion</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-header">📥 Document Ingestion</div>',
+        unsafe_allow_html=True,
+    )
 
     col_left, col_right = st.columns([3, 2])
 
@@ -846,7 +909,11 @@ with tab_ingest:
 
         # Show existing docs
         doc_dir = ROOT / "data" / "sample_docs"
-        existing = list(doc_dir.glob("*.md")) + list(doc_dir.glob("*.txt")) + list(doc_dir.glob("*.pdf"))
+        existing = (
+            list(doc_dir.glob("*.md"))
+            + list(doc_dir.glob("*.txt"))
+            + list(doc_dir.glob("*.pdf"))
+        )
         if existing:
             for f in existing:
                 size_kb = f.stat().st_size // 1024
@@ -862,7 +929,9 @@ with tab_ingest:
         col_btn1, col_btn2 = st.columns(2)
 
         with col_btn1:
-            ingest_btn = st.button("⚡ Ingest All Documents", use_container_width=True, type="primary")
+            ingest_btn = st.button(
+                "⚡ Ingest All Documents", use_container_width=True, type="primary"
+            )
         with col_btn2:
             if st.button("🔄 Reset Pipeline", use_container_width=True):
                 st.session_state.pipeline = None
@@ -875,10 +944,13 @@ with tab_ingest:
             cfg_dict = get_config_dict("Config A")
             cfg_hash = hashlib.md5(str(cfg_dict).encode()).hexdigest()[:8]
 
-            with st.spinner("🔄 Building RAG pipeline… (this may take 1-2 min on first run)"):
+            with st.spinner(
+                "🔄 Building RAG pipeline… (this may take 1-2 min on first run)"
+            ):
                 progress = st.progress(0, "Initializing…")
                 try:
                     from src.pipeline import RAGPipeline, RAGConfig
+
                     cfg = RAGConfig(**cfg_dict)
                     pipeline = RAGPipeline(cfg)
                     progress.progress(20, "Loading documents…")
@@ -892,11 +964,15 @@ with tab_ingest:
                     st.session_state.ingest_stats = stats
 
                     if "error" not in stats:
-                        st.success(f"✅ Pipeline ready! {stats.get('documents',0)} documents, {stats.get('chunks',0)} chunks indexed.")
+                        st.success(
+                            f"✅ Pipeline ready! {stats.get('documents',0)} documents, {stats.get('chunks',0)} chunks indexed."
+                        )
                     else:
                         st.error(f"Ingestion error: {stats['error']}")
                 except ImportError as e:
-                    st.error(f"Missing dependency: {e}\nRun: pip install -r requirements.txt")
+                    st.error(
+                        f"Missing dependency: {e}\nRun: pip install -r requirements.txt"
+                    )
                 except Exception as e:
                     st.error(f"Ingestion failed: {e}")
                     logger.exception("Ingestion error")
@@ -938,28 +1014,62 @@ with tab_ingest:
 # ══════════════════════════════════════════════════════════════
 
 with tab_experiments:
-    st.markdown('<div class="section-header">⚗️ Configuration Comparison Experiments</div>', unsafe_allow_html=True)
-    st.info("Run the same questions against different RAG configurations to compare accuracy and speed.")
+    st.markdown(
+        '<div class="section-header">⚗️ Configuration Comparison Experiments</div>',
+        unsafe_allow_html=True,
+    )
+    st.info(
+        "Run the same questions against different RAG configurations to compare accuracy and speed."
+    )
 
     col_exp1, col_exp2 = st.columns(2)
 
     with col_exp1:
         st.markdown("#### Configuration A")
-        chunk_a = st.selectbox("Chunk Size A", [256, 512, 1024], index=1, key="exp_chunk_a")
-        strategy_a = st.selectbox("Strategy A", ["sentence", "fixed", "paragraph"], key="exp_strat_a")
-        embed_a = st.selectbox("Embedding A", ["minilm", "mpnet"], key="exp_embed_a",
-                               format_func=lambda x: "MiniLM-L6 (384d)" if x == "minilm" else "MPNet (768d)")
-        vdb_a = st.radio("VectorDB A", ["chroma", "faiss"], key="exp_vdb_a", horizontal=True)
-        llm_a = st.selectbox("LLM A", ["llama-3.1-8b-instant", "gemma2-9b-it"], key="exp_llm_a")
+        chunk_a = st.selectbox(
+            "Chunk Size A", [256, 512, 1024], index=1, key="exp_chunk_a"
+        )
+        strategy_a = st.selectbox(
+            "Strategy A", ["sentence", "fixed", "paragraph"], key="exp_strat_a"
+        )
+        embed_a = st.selectbox(
+            "Embedding A",
+            ["minilm", "mpnet"],
+            key="exp_embed_a",
+            format_func=lambda x: (
+                "MiniLM-L6 (384d)" if x == "minilm" else "MPNet (768d)"
+            ),
+        )
+        vdb_a = st.radio(
+            "VectorDB A", ["chroma", "faiss"], key="exp_vdb_a", horizontal=True
+        )
+        llm_a = st.selectbox(
+            "LLM A", ["llama-3.1-8b-instant", "gemma2-9b-it"], key="exp_llm_a"
+        )
 
     with col_exp2:
         st.markdown("#### Configuration B")
-        chunk_b = st.selectbox("Chunk Size B", [256, 512, 1024], index=0, key="exp_chunk_b")
-        strategy_b = st.selectbox("Strategy B", ["sentence", "fixed", "paragraph"], index=2, key="exp_strat_b")
-        embed_b = st.selectbox("Embedding B", ["minilm", "mpnet"], index=1, key="exp_embed_b",
-                               format_func=lambda x: "MiniLM-L6 (384d)" if x == "minilm" else "MPNet (768d)")
-        vdb_b = st.radio("VectorDB B", ["chroma", "faiss"], index=1, key="exp_vdb_b", horizontal=True)
-        llm_b = st.selectbox("LLM B", ["llama-3.1-8b-instant", "gemma2-9b-it"], index=1, key="exp_llm_b")
+        chunk_b = st.selectbox(
+            "Chunk Size B", [256, 512, 1024], index=0, key="exp_chunk_b"
+        )
+        strategy_b = st.selectbox(
+            "Strategy B", ["sentence", "fixed", "paragraph"], index=2, key="exp_strat_b"
+        )
+        embed_b = st.selectbox(
+            "Embedding B",
+            ["minilm", "mpnet"],
+            index=1,
+            key="exp_embed_b",
+            format_func=lambda x: (
+                "MiniLM-L6 (384d)" if x == "minilm" else "MPNet (768d)"
+            ),
+        )
+        vdb_b = st.radio(
+            "VectorDB B", ["chroma", "faiss"], index=1, key="exp_vdb_b", horizontal=True
+        )
+        llm_b = st.selectbox(
+            "LLM B", ["llama-3.1-8b-instant", "gemma2-9b-it"], index=1, key="exp_llm_b"
+        )
 
     st.markdown("---")
     test_question = st.text_input(
@@ -972,10 +1082,13 @@ with tab_experiments:
         if not st.session_state.pipeline_ready:
             st.warning("Please ingest documents first.")
         else:
-            st.info("Experiment comparison simulation — in production, this runs both pipelines in parallel.")
+            st.info(
+                "Experiment comparison simulation — in production, this runs both pipelines in parallel."
+            )
 
             # Simulate experiment results for demo
             import random
+
             random.seed(42)
             exp_result = {
                 "question": test_question,
@@ -1006,7 +1119,9 @@ with tab_experiments:
                 c1, c2 = st.columns(2)
                 for col, conf_key in [(c1, "config_a"), (c2, "config_b")]:
                     conf = exp[conf_key]
-                    col.markdown(f"**{'Config A' if conf_key == 'config_a' else 'Config B'}**")
+                    col.markdown(
+                        f"**{'Config A' if conf_key == 'config_a' else 'Config B'}**"
+                    )
                     col.caption(conf["label"])
                     col.metric("Latency", f"{conf['latency']}s")
                     col.metric("Top Score", conf["top_score"])
@@ -1019,27 +1134,41 @@ with tab_experiments:
 # ══════════════════════════════════════════════════════════════
 
 with tab_analytics:
-    st.markdown('<div class="section-header">📊 System Analytics</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-header">📊 System Analytics</div>', unsafe_allow_html=True
+    )
 
     # Top metrics
     m1, m2, m3, m4 = st.columns(4)
-    m1.markdown(f"""<div class="metric-card"><div class="metric-icon">💬</div>
+    m1.markdown(
+        f"""<div class="metric-card"><div class="metric-icon">💬</div>
     <div class="metric-value">{st.session_state.total_queries}</div>
-    <div class="metric-label">Total Queries</div></div>""", unsafe_allow_html=True)
+    <div class="metric-label">Total Queries</div></div>""",
+        unsafe_allow_html=True,
+    )
 
-    m2.markdown(f"""<div class="metric-card"><div class="metric-icon">⚡</div>
+    m2.markdown(
+        f"""<div class="metric-card"><div class="metric-icon">⚡</div>
     <div class="metric-value">{st.session_state.avg_latency}s</div>
-    <div class="metric-label">Avg Latency</div></div>""", unsafe_allow_html=True)
+    <div class="metric-label">Avg Latency</div></div>""",
+        unsafe_allow_html=True,
+    )
 
     docs = st.session_state.ingest_stats.get("documents", 0)
-    m3.markdown(f"""<div class="metric-card"><div class="metric-icon">📄</div>
+    m3.markdown(
+        f"""<div class="metric-card"><div class="metric-icon">📄</div>
     <div class="metric-value">{docs}</div>
-    <div class="metric-label">Documents</div></div>""", unsafe_allow_html=True)
+    <div class="metric-label">Documents</div></div>""",
+        unsafe_allow_html=True,
+    )
 
     chunks = st.session_state.ingest_stats.get("chunks", 0)
-    m4.markdown(f"""<div class="metric-card"><div class="metric-icon">🧩</div>
+    m4.markdown(
+        f"""<div class="metric-card"><div class="metric-icon">🧩</div>
     <div class="metric-value">{chunks}</div>
-    <div class="metric-label">Chunks Indexed</div></div>""", unsafe_allow_html=True)
+    <div class="metric-label">Chunks Indexed</div></div>""",
+        unsafe_allow_html=True,
+    )
 
     st.markdown("<br>", unsafe_allow_html=True)
 
@@ -1051,17 +1180,22 @@ with tab_analytics:
         with col_g1:
             st.markdown("#### Query Latency Over Time")
             fig = go.Figure()
-            fig.add_trace(go.Scatter(
-                y=df["latency_s"].tolist(),
-                mode="lines+markers",
-                line=dict(color="#1a8fe3", width=2),
-                marker=dict(size=7, color="#1e3a5f"),
-                name="Latency (s)",
-            ))
+            fig.add_trace(
+                go.Scatter(
+                    y=df["latency_s"].tolist(),
+                    mode="lines+markers",
+                    line=dict(color="#1a8fe3", width=2),
+                    marker=dict(size=7, color="#1e3a5f"),
+                    name="Latency (s)",
+                )
+            )
             fig.update_layout(
-                xaxis_title="Query #", yaxis_title="Latency (s)",
-                height=260, margin=dict(l=20, r=20, t=20, b=20),
-                plot_bgcolor="white", paper_bgcolor="white",
+                xaxis_title="Query #",
+                yaxis_title="Latency (s)",
+                height=260,
+                margin=dict(l=20, r=20, t=20, b=20),
+                plot_bgcolor="white",
+                paper_bgcolor="white",
             )
             fig.update_xaxes(showgrid=True, gridcolor="#f0f4f8")
             fig.update_yaxes(showgrid=True, gridcolor="#f0f4f8")
@@ -1070,21 +1204,36 @@ with tab_analytics:
         with col_g2:
             st.markdown("#### Retrieval Score Distribution")
             scores = df["top_score"].tolist()
-            fig2 = go.Figure(go.Histogram(
-                x=scores, nbinsx=10,
-                marker_color="#2d6a9f",
-                opacity=0.8,
-            ))
+            fig2 = go.Figure(
+                go.Histogram(
+                    x=scores,
+                    nbinsx=10,
+                    marker_color="#2d6a9f",
+                    opacity=0.8,
+                )
+            )
             fig2.update_layout(
-                xaxis_title="Top Similarity Score", yaxis_title="Count",
-                height=260, margin=dict(l=20, r=20, t=20, b=20),
-                plot_bgcolor="white", paper_bgcolor="white",
+                xaxis_title="Top Similarity Score",
+                yaxis_title="Count",
+                height=260,
+                margin=dict(l=20, r=20, t=20, b=20),
+                plot_bgcolor="white",
+                paper_bgcolor="white",
             )
             st.plotly_chart(fig2, use_container_width=True)
 
         st.markdown("#### Recent Query Log")
-        display_df = df[["question", "latency_s", "top_score", "chunks", "model", "time"]].copy()
-        display_df.columns = ["Question", "Latency (s)", "Top Score", "Chunks", "Model", "Time"]
+        display_df = df[
+            ["question", "latency_s", "top_score", "chunks", "model", "time"]
+        ].copy()
+        display_df.columns = [
+            "Question",
+            "Latency (s)",
+            "Top Score",
+            "Chunks",
+            "Model",
+            "Time",
+        ]
         display_df["Question"] = display_df["Question"].str[:60] + "…"
         st.dataframe(display_df, use_container_width=True, hide_index=True)
 
@@ -1095,25 +1244,39 @@ with tab_analytics:
             for exp in st.session_state.experiments:
                 for key in ["config_a", "config_b"]:
                     conf = exp[key]
-                    exp_data.append({
-                        "Config": "A" if key == "config_a" else "B",
-                        "Latency": conf["latency"],
-                        "Top Score": conf["top_score"],
-                    })
+                    exp_data.append(
+                        {
+                            "Config": "A" if key == "config_a" else "B",
+                            "Latency": conf["latency"],
+                            "Top Score": conf["top_score"],
+                        }
+                    )
             exp_df = pd.DataFrame(exp_data)
-            fig3 = px.box(exp_df, x="Config", y="Latency", color="Config",
-                          color_discrete_map={"A": "#1e3a5f", "B": "#1a8fe3"},
-                          title="Latency Distribution by Config")
-            fig3.update_layout(height=280, showlegend=False,
-                               plot_bgcolor="white", paper_bgcolor="white")
+            fig3 = px.box(
+                exp_df,
+                x="Config",
+                y="Latency",
+                color="Config",
+                color_discrete_map={"A": "#1e3a5f", "B": "#1a8fe3"},
+                title="Latency Distribution by Config",
+            )
+            fig3.update_layout(
+                height=280,
+                showlegend=False,
+                plot_bgcolor="white",
+                paper_bgcolor="white",
+            )
             st.plotly_chart(fig3, use_container_width=True)
     else:
-        st.markdown("""
+        st.markdown(
+            """
         <div style='text-align:center; padding:3rem; color:#a0aab8; border:1px dashed #d0d8e8; border-radius:12px;'>
             <div style='font-size:3rem;'>📭</div>
             <div style='margin-top:0.5rem;'>Analytics will appear after you make some queries.</div>
         </div>
-        """, unsafe_allow_html=True)
+        """,
+            unsafe_allow_html=True,
+        )
 
 
 # ══════════════════════════════════════════════════════════════
@@ -1121,12 +1284,15 @@ with tab_analytics:
 # ══════════════════════════════════════════════════════════════
 
 with tab_about:
-    st.markdown('<div class="section-header">ℹ️ About UniRAG</div>', unsafe_allow_html=True)
+    st.markdown(
+        '<div class="section-header">ℹ️ About UniRAG</div>', unsafe_allow_html=True
+    )
 
     col_about1, col_about2 = st.columns([3, 2])
 
     with col_about1:
-        st.markdown("""
+        st.markdown(
+            """
         ### What is UniRAG?
 
         **UniRAG** is a Retrieval-Augmented Generation (RAG) system designed as a university course assistant.
@@ -1161,10 +1327,12 @@ with tab_about:
         - **MMR reranking** for diverse, non-redundant results
         - **Experiment comparison** across configurations
         - **Full analytics dashboard** with latency and score tracking
-        """)
+        """
+        )
 
     with col_about2:
-        st.markdown("""
+        st.markdown(
+            """
         ### Quick Start
 
         1. **Add API Key** in the sidebar (Groq is free)
@@ -1195,7 +1363,10 @@ with tab_about:
 
         ### Credits
         Built for CS Assignment 1 — RAG for Domain-Specific QA
-        """)
+        """
+        )
 
     st.markdown("---")
-    st.caption("UniRAG v1.0 | Python 3.10+ | Streamlit | sentence-transformers | ChromaDB | FAISS | Groq")
+    st.caption(
+        "UniRAG v1.0 | Python 3.10+ | Streamlit | sentence-transformers | ChromaDB | FAISS | Groq"
+    )

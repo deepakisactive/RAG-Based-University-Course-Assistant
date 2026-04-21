@@ -18,10 +18,11 @@ logger = logging.getLogger(__name__)
 @dataclass
 class Document:
     """Represents a loaded document with metadata."""
+
     content: str
     source: str
     filename: str
-    doc_type: str                     # pdf, docx, txt, md
+    doc_type: str  # pdf, docx, txt, md
     course: str = "General"
     subject: str = "Unknown"
     page: Optional[int] = None
@@ -58,7 +59,8 @@ class DocumentLoader:
             return docs
 
         files = [
-            p for p in self.data_dir.rglob("*")
+            p
+            for p in self.data_dir.rglob("*")
             if p.suffix.lower() in self.SUPPORTED_EXTENSIONS
         ]
         logger.info(f"Found {len(files)} documents to load")
@@ -114,6 +116,7 @@ class DocumentLoader:
     def _load_pdf(self, fpath: Path) -> str:
         try:
             import PyPDF2
+
             text_parts = []
             with open(fpath, "rb") as f:
                 reader = PyPDF2.PdfReader(f)
@@ -127,6 +130,7 @@ class DocumentLoader:
     def _load_docx(self, fpath: Path) -> str:
         try:
             from docx import Document as DocxDoc
+
             doc = DocxDoc(str(fpath))
             return "\n".join(p.text for p in doc.paragraphs if p.text.strip())
         except ImportError:
@@ -158,7 +162,9 @@ class DocumentLoader:
             if re.match(r"[A-Z]{2,4}\d{3,4}", part):
                 course = part
                 break
-            if any(kw in part.lower() for kw in ["course", "module", "lecture", "unit"]):
+            if any(
+                kw in part.lower() for kw in ["course", "module", "lecture", "unit"]
+            ):
                 course = part
                 break
 

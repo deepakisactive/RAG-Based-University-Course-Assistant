@@ -14,9 +14,7 @@ build/
 venv/
 env/
 
-# Environment files (keep .env.example, ignore actual .env)
-.env
-!.env.example
+
 
 # Vector DB data (large, regeneratable)
 data/chroma_db*/
